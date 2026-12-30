@@ -58,24 +58,46 @@ implementation
 const
   DefaultOutputFileName = 'FPC_LAZ_SysInfo.txt';
 
+function HasSourceMarkers(const APath, Marker1, Marker2: string): Boolean;
+var
+  SourcePath: string;
+begin
+  SourcePath := IncludeTrailingPathDelimiter(UTF8Trim(APath));
+  Result := DirectoryExists(UTF8Trim(APath)) and
+    FileExists(SourcePath + Marker1) and FileExists(SourcePath + Marker2);
+end;
+
+function IsFPCSourceDirectory(const APath: string): Boolean;
+begin
+  Result := HasSourceMarkers(APath,
+    'compiler' + PathDelim + 'pp.pas',
+    'rtl' + PathDelim + 'inc' + PathDelim + 'system.inc') or
+    HasSourceMarkers(APath,
+      'compiler' + PathDelim + 'pp.pas',
+      'rtl' + PathDelim + 'system.pp');
+end;
+
+function IsLazarusSourceDirectory(const APath: string): Boolean;
+begin
+  Result := HasSourceMarkers(APath,
+    'ide' + PathDelim + 'lazarus.pp',
+    'ide' + PathDelim + 'lazarus.lpi');
+end;
+
 {$IFDEF UNIX}
 function FindSourceDirectory(const Roots: array of string;
-  const Marker1, Marker2: string): string;
+  const Marker1, Marker2, AlternateMarker2: string): string;
 var
   I: Integer;
   Root: string;
   SearchRec: TSearchRec;
 
-  function IsSourceDirectory(const APath: string): Boolean;
-  begin
-    Result := DirectoryExists(APath) and
-      FileExists(IncludeTrailingPathDelimiter(APath) + Marker1) and
-      FileExists(IncludeTrailingPathDelimiter(APath) + Marker2);
-  end;
-
   procedure CheckCandidate(const APath: string);
   begin
-    if (Result = '') and IsSourceDirectory(APath) then
+    if (Result = '') and
+       (HasSourceMarkers(APath, Marker1, Marker2) or
+        ((AlternateMarker2 <> '') and
+         HasSourceMarkers(APath, Marker1, AlternateMarker2))) then
       Result := ExcludeTrailingPathDelimiter(ExpandFileName(APath));
   end;
 
@@ -278,11 +300,13 @@ begin
 
   if Trim(deFPC.Directory) = '' then
     deFPC.Directory := FindSourceDirectory(FPCRoots,
-      'compiler' + PathDelim + 'pp.pas', 'rtl' + PathDelim + 'system.pp');
+      'compiler' + PathDelim + 'pp.pas',
+      'rtl' + PathDelim + 'inc' + PathDelim + 'system.inc',
+      'rtl' + PathDelim + 'system.pp');
   if Trim(deLazarus.Directory) = '' then
     deLazarus.Directory := FindSourceDirectory(LazarusRoots,
       'ide' + PathDelim + 'lazarus.pp',
-      'ide' + PathDelim + 'lazarus.lpi');
+      'ide' + PathDelim + 'lazarus.lpi', '');
   {$ELSE}
   deFPC.Directory := '';
   deLazarus.Directory := '';
@@ -346,15 +370,17 @@ var
   Parameters: TStringList;
 begin
   mmSysInfo.Clear;
-  if not DirectoryExists(UTF8Trim(deFPC.Directory)) then
+  if not IsFPCSourceDirectory(deFPC.Directory) then
   begin
-    ShowMessage('Select an existing FPC source directory: ' + deFPC.Directory);
+    ShowMessage('Please select a valid FPC source directory. Current path is: "' +
+      UTF8Trim(deFPC.Directory) + '"');
     deFPC.SetFocus;
     Exit;
   end;
-  if not DirectoryExists(UTF8Trim(deLazarus.Directory)) then
+  if not IsLazarusSourceDirectory(deLazarus.Directory) then
   begin
-    ShowMessage('Select an existing Lazarus source directory: ' + deLazarus.Directory);
+    ShowMessage('Please select a valid Lazarus source directory. Current path is: "' +
+      UTF8Trim(deLazarus.Directory) + '"');
     deLazarus.SetFocus;
     Exit;
   end;
