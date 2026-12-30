@@ -6,6 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Process, Forms, Controls, Graphics, Dialogs, EditBtn,
+  InterfaceBase,
   StdCtrls, ActnList, Clipbrd, UTF8Process, LazUTF8;
 
 type
@@ -152,7 +153,8 @@ begin
     Result := '';
 end;
 
-function BuildWindowsInfoScript(const FPCPath, LazarusPath: string): string;
+function BuildWindowsInfoScript(const FPCPath, LazarusPath,
+  LazarusWidgetset: string): string;
 var
   Lines: TStringList;
 begin
@@ -169,6 +171,7 @@ begin
     Lines.Add('}');
     Lines.Add('$FPCPath = ' + QuotedStr(FPCPath));
     Lines.Add('$LazarusPath = ' + QuotedStr(LazarusPath));
+    Lines.Add('$LazarusWidgetset = ' + QuotedStr(LazarusWidgetset));
     Lines.Add('$OS = Get-CimInstance -ClassName Win32_OperatingSystem');
     Lines.Add('$OSName = if ($OS.Caption) { $OS.Caption } else { [Environment]::OSVersion.VersionString }');
     Lines.Add('$OSBits = if ([Environment]::Is64BitOperatingSystem) { ''64-bit'' } else { ''32-bit'' }');
@@ -180,6 +183,7 @@ begin
     Lines.Add('$Output = @(');
     Lines.Add('  (''FPC commit: '' + (Get-Revision $FPCPath))');
     Lines.Add('  (''Lazarus commit: '' + (Get-Revision $LazarusPath))');
+    Lines.Add('  (''Widgetset: '' + $LazarusWidgetset)');
     Lines.Add('  (''OS: '' + $OSName)');
     Lines.Add('  (''OS bitness: '' + $OSBits)');
     Lines.Add('  ''Graphics session: Desktop''');
@@ -395,6 +399,7 @@ begin
         Parameters.Add(ScriptPath);
         Parameters.Add(deFPC.Directory);
         Parameters.Add(deLazarus.Directory);
+        Parameters.Add(InterfaceBase.GetLCLWidgetTypeName);
         try
           mmSysInfo.Text := RunProcess('bash.exe', Parameters);
           Exit;
@@ -406,7 +411,8 @@ begin
       Parameters.Add('-NoProfile');
       Parameters.Add('-NonInteractive');
       Parameters.Add('-Command');
-      Parameters.Add(BuildWindowsInfoScript(deFPC.Directory, deLazarus.Directory));
+      Parameters.Add(BuildWindowsInfoScript(deFPC.Directory, deLazarus.Directory,
+        InterfaceBase.GetLCLWidgetTypeName));
       mmSysInfo.Text := RunProcess('powershell.exe', Parameters);
       {$ELSE}
       if ScriptPath = '' then
@@ -417,6 +423,7 @@ begin
       Parameters.Add(ScriptPath);
       Parameters.Add(deFPC.Directory);
       Parameters.Add(deLazarus.Directory);
+      Parameters.Add(InterfaceBase.GetLCLWidgetTypeName);
       mmSysInfo.Text := RunProcess('/bin/bash', Parameters);
       {$ENDIF}
     except

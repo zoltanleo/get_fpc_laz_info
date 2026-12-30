@@ -7,7 +7,7 @@
     <Units>
       <Unit>
         <Filename Value="linux_info.lpr"/>
-        <UsageCount Value="25"/>
+        <UsageCount Value="26"/>
         <EditorIndex Value="-1"/>
         <WindowIndex Value="-1"/>
         <TopLine Value="-1"/>
@@ -17,10 +17,10 @@
         <Filename Value="u_linux_info.pas"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
-        <UsageCount Value="25"/>
+        <UsageCount Value="26"/>
         <IsVisibleTab Value="True"/>
-        <TopLine Value="248"/>
-        <CursorPos X="30" Y="248"/>
+        <TopLine Value="164"/>
+        <CursorPos X="30" Y="186"/>
       </Unit>
     </Units>
     <JumpHistory HistoryIndex="29">

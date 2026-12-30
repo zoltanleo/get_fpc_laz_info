@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
-# Usage: ./get_linux_info.sh <path-to-fpc-sources> <path-to-lazarus-sources>
+# Usage: ./get_linux_info.sh <path-to-fpc-sources> <path-to-lazarus-sources> [lazarus-widgetset]
 # Linux and macOS: run with Bash. Windows: run from Bash on Windows (for example Git Bash).
 
 set -u
 
-if [[ $# -ne 2 ]]; then
-    printf 'Usage: %s <FPC-source-path> <Lazarus-source-path>\n' "$0" >&2
+if [[ $# -lt 2 || $# -gt 3 ]]; then
+    printf 'Usage: %s <FPC-source-path> <Lazarus-source-path> [lazarus-widgetset]\n' "$0" >&2
     exit 2
 fi
 
@@ -20,6 +20,7 @@ normalize_path() {
 
 fpc_path=$(normalize_path "$1")
 lazarus_path=$(normalize_path "$2")
+lazarus_widgetset=${3:-'could not be determined'}
 os_type=$(uname -s 2>/dev/null || printf 'unknown')
 
 git_revision() {
@@ -260,6 +261,7 @@ esac
 
 printf 'FPC commit: %s\n' "$(git_revision "$fpc_path")"
 printf 'Lazarus commit: %s\n' "$(git_revision "$lazarus_path")"
+printf 'Lazarus widgetset: %s\n' "$lazarus_widgetset"
 printf 'OS: %s\n' "$os_name"
 printf 'OS bitness: %s\n' "$os_bits"
 printf 'Graphics session: %s\n' "$session"
