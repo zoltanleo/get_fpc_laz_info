@@ -36,10 +36,12 @@ type
   private
     FDefaultOutputFN: String;
     FGeneratedOutputFileName: String;
-    function RunProcess(const Executable: string; Parameters: TStrings): string;
+    FInitialPathsHandled: Boolean;
+    function RunProcess(const Executable: string; Parameters: TStrings): UTF8String;
     function GetDefaultOutputFileName: string;
     function GetOutputFileName: string;
     procedure SaveMemoToFile;
+    procedure InitializeSourcePaths;
   public
     property DefaultOutputFN: String read FDefaultOutputFN;
   end;
@@ -55,6 +57,55 @@ implementation
 
 const
   DefaultOutputFileName = 'FPC_LAZ_SysInfo.txt';
+
+{$IFDEF UNIX}
+function FindSourceDirectory(const Roots: array of string;
+  const Marker1, Marker2: string): string;
+var
+  I: Integer;
+  Root: string;
+  SearchRec: TSearchRec;
+
+  function IsSourceDirectory(const APath: string): Boolean;
+  begin
+    Result := DirectoryExists(APath) and
+      FileExists(IncludeTrailingPathDelimiter(APath) + Marker1) and
+      FileExists(IncludeTrailingPathDelimiter(APath) + Marker2);
+  end;
+
+  procedure CheckCandidate(const APath: string);
+  begin
+    if (Result = '') and IsSourceDirectory(APath) then
+      Result := ExcludeTrailingPathDelimiter(ExpandFileName(APath));
+  end;
+
+begin
+  Result := '';
+  for I := Low(Roots) to High(Roots) do
+  begin
+    Root := ExcludeTrailingPathDelimiter(Roots[I]);
+    CheckCandidate(Root);
+
+    { Package managers commonly put source trees under a version directory. }
+    if DirectoryExists(Root) and (FindFirst(Root + PathDelim + '*',
+      faDirectory, SearchRec) = 0) then
+    begin
+      try
+        repeat
+          if ((SearchRec.Attr and faDirectory) <> 0) and
+             (SearchRec.Name <> '.') and (SearchRec.Name <> '..') then
+            CheckCandidate(Root + PathDelim + SearchRec.Name);
+        until (FindNext(SearchRec) <> 0) or (Result <> '');
+      finally
+        FindClose(SearchRec);
+      end;
+    end;
+
+    if Result <> '' then
+      Exit;
+  end;
+end;
+{$ENDIF}
 
 function LocateInfoScript: string;
 var
@@ -157,6 +208,7 @@ end;
 
 procedure TForm1.FormCreate(Sender: TObject);
 begin
+  FInitialPathsHandled := False;
   {$IFDEF MSWINDOWS}
   FDefaultOutputFN := ExtractFilePath(Application.ExeName);
   {$ELSE}
@@ -195,6 +247,48 @@ begin
 
 end;
 
+procedure TForm1.InitializeSourcePaths;
+{$IFDEF UNIX}
+var
+  FPCRoots: array[0..8] of string;
+  LazarusRoots: array[0..9] of string;
+{$ENDIF}
+begin
+  {$IFDEF UNIX}
+  FPCRoots[0] := '/usr/share/fpcsrc';
+  FPCRoots[1] := '/usr/share/fpc/src';
+  FPCRoots[2] := '/usr/lib/fpc';
+  FPCRoots[3] := '/usr/local/share/fpcsrc';
+  FPCRoots[4] := '/usr/local/lib/fpc/src';
+  FPCRoots[5] := '/opt/homebrew/share/fpcsrc';
+  FPCRoots[6] := '/opt/homebrew/opt/fpc/share/fpcsrc';
+  FPCRoots[7] := '/usr/local/opt/fpc/share/fpcsrc';
+  FPCRoots[8] := '/opt/local/share/fpcsrc';
+
+  LazarusRoots[0] := '/usr/lib/lazarus';
+  LazarusRoots[1] := '/usr/share/lazarus';
+  LazarusRoots[2] := '/usr/local/lib/lazarus';
+  LazarusRoots[3] := '/usr/local/share/lazarus';
+  LazarusRoots[4] := '/opt/lazarus';
+  LazarusRoots[5] := '/opt/homebrew/share/lazarus';
+  LazarusRoots[6] := '/usr/local/opt/lazarus/share/lazarus';
+  LazarusRoots[7] := '/Applications/Lazarus.app/Contents/Resources';
+  LazarusRoots[8] := '/Applications/lazarus.app/Contents/Resources';
+  LazarusRoots[9] := '/Developer/lazarus';
+
+  if Trim(deFPC.Directory) = '' then
+    deFPC.Directory := FindSourceDirectory(FPCRoots,
+      'compiler' + PathDelim + 'pp.pas', 'rtl' + PathDelim + 'system.pp');
+  if Trim(deLazarus.Directory) = '' then
+    deLazarus.Directory := FindSourceDirectory(LazarusRoots,
+      'ide' + PathDelim + 'lazarus.pp',
+      'ide' + PathDelim + 'lazarus.lpi');
+  {$ELSE}
+  deFPC.Directory := '';
+  deLazarus.Directory := '';
+  {$ENDIF}
+end;
+
 procedure TForm1.actUIRefreshExecute(Sender: TObject);
 begin
   if chbSaveToFile.Checked and
@@ -210,10 +304,10 @@ begin
   actCopyToClipboard.Enabled := True;
 end;
 
-function TForm1.RunProcess(const Executable: string; Parameters: TStrings): string;
+function TForm1.RunProcess(const Executable: string; Parameters: TStrings): UTF8String;
 var
   Buffer: array[0..4095] of Byte;
-  BufferText: RawByteString;
+  BufferText: UTF8String;
   BytesRead: LongInt;
   OldLength: LongInt;
   I: Integer;
@@ -237,7 +331,7 @@ begin
     end;
   until BytesRead <= 0;
 
-  Result := UTF8Decode(BufferText);
+  Result := BufferText;
   if ProcUTF8.ExitStatus <> 0 then
   begin
     if Result <> '' then
@@ -327,6 +421,11 @@ end;
 
 procedure TForm1.FormShow(Sender: TObject);
 begin
+  if not FInitialPathsHandled then
+  begin
+    FInitialPathsHandled := True;
+    InitializeSourcePaths;
+  end;
   actUIRefreshExecute(Sender);
 end;
 
