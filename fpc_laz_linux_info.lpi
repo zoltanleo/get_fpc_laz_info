@@ -5,7 +5,7 @@
     <PathDelim Value="\"/>
     <General>
       <SessionStorage Value="InProjectDir"/>
-      <Title Value="linux_info"/>
+      <Title Value="fpc_laz_linux_info"/>
       <Scaled Value="True"/>
       <ResourceType Value="res"/>
       <UseXPManifest Value="True"/>
@@ -37,11 +37,11 @@
     </RequiredPackages>
     <Units>
       <Unit>
-        <Filename Value="linux_info.lpr"/>
+        <Filename Value="fpc_laz_linux_info.lpr"/>
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="Form1"/>
         <HasResources Value="True"/>
@@ -53,7 +53,7 @@
     <Version Value="11"/>
     <PathDelim Value="\"/>
     <Target>
-      <Filename Value="linux_info"/>
+      <Filename Value="fpc_laz_linux_info"/>
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>

@@ -1,4 +1,4 @@
-program linux_info;
+program fpc_laz_linux_info;
 
 {$mode objfpc}{$H+}
 
@@ -10,7 +10,7 @@ uses
   athreads,
   {$ENDIF}
   Interfaces, // this includes the LCL widgetset
-  Forms, u_linux_info
+  Forms, u_fpclaz_info
   { you can add units after this };
 
 {$R *.res}

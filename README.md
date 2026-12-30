@@ -1,4 +1,4 @@
-# get_linux_info
+# fpc_laz_linux_info
 
 This utility provides quick information about your operating system configuration and the versions of FPC and Lazarus in use, including the widgetset.
 

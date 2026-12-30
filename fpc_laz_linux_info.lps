@@ -6,7 +6,7 @@
     <BuildModes Active="Default"/>
     <Units>
       <Unit>
-        <Filename Value="linux_info.lpr"/>
+        <Filename Value="fpc_laz_linux_info.lpr"/>
         <UsageCount Value="29"/>
         <EditorIndex Value="-1"/>
         <WindowIndex Value="-1"/>
@@ -14,7 +14,7 @@
         <CursorPos X="-1" Y="-1"/>
       </Unit>
       <Unit>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
         <UsageCount Value="29"/>
@@ -23,123 +23,123 @@
     </Units>
     <JumpHistory HistoryIndex="29">
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="157" Column="50" TopLine="154"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="154" Column="49" TopLine="125"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="258" Column="29" TopLine="229"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="160" Column="49" TopLine="152"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="14" Column="43"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="168" Column="12" TopLine="140"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="184" Column="30" TopLine="156"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="185" Column="38" TopLine="158"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="186" Column="43" TopLine="158"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="168" Column="12" TopLine="158"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="141" Column="19" TopLine="105"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="16" Column="16"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="149" Column="14" TopLine="121"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="150" Column="53" TopLine="122"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="205" Column="12" TopLine="177"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="221" Column="26" TopLine="193"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="222" Column="38" TopLine="194"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="223" Column="43" TopLine="195"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="150" Column="22" TopLine="132"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="196" Column="32" TopLine="177"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="315" Column="3" TopLine="286"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="197" Column="3" TopLine="222"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="249" Column="34" TopLine="230"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="420" Column="46" TopLine="399"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="421" Column="46" TopLine="400"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="422" Column="46" TopLine="401"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="411" Column="39" TopLine="405"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="340" Column="42" TopLine="317"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="250" Column="19" TopLine="611"/>
       </Position>
       <Position>
-        <Filename Value="u_linux_info.pas"/>
+        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="330" Column="9" TopLine="321"/>
       </Position>
     </JumpHistory>

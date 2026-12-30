@@ -1,4 +1,4 @@
-unit u_linux_info;
+unit u_fpclaz_info;
 
 {$mode objfpc}{$H+}
 
