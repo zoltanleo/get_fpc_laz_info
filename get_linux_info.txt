@@ -1,7 +1,7 @@
-#!/usr/bin/env bash
+#-- BEGIN BASH --
 
-# Usage: ./get_linux_info.sh <path-to-fpc-sources> <path-to-lazarus-sources> [lazarus-widgetset]
-# Linux and macOS: run with Bash. Windows: run from Bash on Windows (for example Git Bash).
+# Arguments: <path-to-fpc-sources> <path-to-lazarus-sources> [lazarus-widgetset]
+# This section is loaded by the application and executed by Bash.
 
 set -u
 
@@ -268,3 +268,74 @@ printf 'Graphics session: %s\n' "$session"
 printf 'Window manager/compositor: %s\n' "$manager"
 printf 'Desktop environment: %s\n' "$desktop"
 printf 'Theme: %s\n' "$theme"
+#-- END BASH --
+#-- BEGIN POWERSHELL --
+param([string]$FPCPath, [string]$LazarusPath, [string]$LazarusWidgetset)
+$OutputEncoding = [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$ErrorActionPreference = 'SilentlyContinue'
+function Get-Revision([string]$Path) {
+  if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return 'git is not installed' }
+  if (-not (Test-Path -LiteralPath $Path -PathType Container)) { return "Directory not found: $Path" }
+  $Revision = & git -C $Path rev-parse --verify HEAD 2>$null
+  if ($LASTEXITCODE -eq 0 -and $Revision) { return ($Revision | Select-Object -First 1).Trim() }
+  return "Git commit not found: $Path"
+}
+$OS = Get-CimInstance -ClassName Win32_OperatingSystem
+$OSName = if ($OS.Caption) { $OS.Caption } else { [Environment]::OSVersion.VersionString }
+$OSBits = if ([Environment]::Is64BitOperatingSystem) { '64-bit' } else { '32-bit' }
+$Theme = 'could not be determined'
+try {
+  $LightTheme = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme
+  if ($LightTheme -eq 0) { $Theme = 'Dark' } elseif ($LightTheme -eq 1) { $Theme = 'Light' }
+} catch {}
+$Output = @(
+  ('FPC commit: ' + (Get-Revision $FPCPath))
+  ('Lazarus commit: ' + (Get-Revision $LazarusPath))
+  ('Lazarus widgetset: ' + $LazarusWidgetset)
+  ('OS: ' + $OSName)
+  ('OS bitness: ' + $OSBits)
+  'Graphics session: Desktop'
+  'Window manager/compositor: Desktop Window Manager (DWM)'
+  'Desktop environment: Windows'
+  ('Theme: ' + $Theme)
+)
+[Console]::WriteLine(($Output -join [Environment]::NewLine))
+#-- END POWERSHELL --
+#-- BEGIN CMD --
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+set "FPC_PATH=%~1"
+set "LAZARUS_PATH=%~2"
+set "WIDGETSET=%~3"
+call :GetRevision "%FPC_PATH%" FPC_REV
+call :GetRevision "%LAZARUS_PATH%" LAZARUS_REV
+set "OS_NAME=Microsoft Windows"
+for /f "tokens=2,*" %%A in ('reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v ProductName 2^>nul') do set "OS_NAME=%%B"
+set "OS_BITS=%PROCESSOR_ARCHITECTURE%"
+if defined PROCESSOR_ARCHITEW6432 set "OS_BITS=%PROCESSOR_ARCHITEW6432%"
+if /I "%OS_BITS%"=="AMD64" set "OS_BITS=64-bit"
+if /I "%OS_BITS%"=="ARM64" set "OS_BITS=64-bit"
+if /I "%OS_BITS%"=="X86" set "OS_BITS=32-bit"
+set "THEME=could not be determined"
+for /f "tokens=3" %%A in ('reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme 2^>nul') do set "LIGHT_THEME=%%A"
+if /I "%LIGHT_THEME%"=="0x0" set "THEME=Dark"
+if /I "%LIGHT_THEME%"=="0x1" set "THEME=Light"
+echo FPC commit: %FPC_REV%
+echo Lazarus commit: %LAZARUS_REV%
+echo Lazarus widgetset: %WIDGETSET%
+echo OS: %OS_NAME%
+echo OS bitness: %OS_BITS%
+echo Graphics session: Desktop
+echo Window manager/compositor: Desktop Window Manager (DWM)
+echo Desktop environment: Windows
+echo Theme: %THEME%
+exit /b
+:GetRevision
+set "%~2=git is not installed"
+where git >nul 2>&1 || exit /b
+set "%~2=Directory not found: %~1"
+if not exist "%~1\." exit /b
+set "%~2=Git commit not found: %~1"
+for /f "delims=" %%R in ('git -C "%~1" rev-parse --verify HEAD 2^>nul') do set "%~2=%%R"
+exit /b
+#-- END CMD --

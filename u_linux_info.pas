@@ -137,46 +137,6 @@ begin
   Result := (FileName = 'powershell.exe') or (FileName = 'pwsh.exe');
 end;
 
-function BuildWindowsCmdScript: string;
-begin
-  Result :=
-    '@echo off' + LineEnding +
-    'setlocal EnableExtensions DisableDelayedExpansion' + LineEnding +
-    'set "FPC_PATH=%~1"' + LineEnding +
-    'set "LAZARUS_PATH=%~2"' + LineEnding +
-    'set "WIDGETSET=%~3"' + LineEnding +
-    'call :GetRevision "%FPC_PATH%" FPC_REV' + LineEnding +
-    'call :GetRevision "%LAZARUS_PATH%" LAZARUS_REV' + LineEnding +
-    'set "OS_NAME=Microsoft Windows"' + LineEnding +
-    'for /f "tokens=2,*" %%A in (''reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v ProductName 2^>nul'') do set "OS_NAME=%%B"' + LineEnding +
-    'set "OS_BITS=%PROCESSOR_ARCHITECTURE%"' + LineEnding +
-    'if defined PROCESSOR_ARCHITEW6432 set "OS_BITS=%PROCESSOR_ARCHITEW6432%"' + LineEnding +
-    'if /I "%OS_BITS%"=="AMD64" set "OS_BITS=64-bit"' + LineEnding +
-    'if /I "%OS_BITS%"=="ARM64" set "OS_BITS=64-bit"' + LineEnding +
-    'if /I "%OS_BITS%"=="X86" set "OS_BITS=32-bit"' + LineEnding +
-    'set "THEME=could not be determined"' + LineEnding +
-    'for /f "tokens=3" %%A in (''reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme 2^>nul'') do set "LIGHT_THEME=%%A"' + LineEnding +
-    'if /I "%LIGHT_THEME%"=="0x0" set "THEME=Dark"' + LineEnding +
-    'if /I "%LIGHT_THEME%"=="0x1" set "THEME=Light"' + LineEnding +
-    'echo FPC commit: %FPC_REV%' + LineEnding +
-    'echo Lazarus commit: %LAZARUS_REV%' + LineEnding +
-    'echo Lazarus widgetset: %WIDGETSET%' + LineEnding +
-    'echo OS: %OS_NAME%' + LineEnding +
-    'echo OS bitness: %OS_BITS%' + LineEnding +
-    'echo Graphics session: Desktop' + LineEnding +
-    'echo Window manager/compositor: Desktop Window Manager (DWM)' + LineEnding +
-    'echo Desktop environment: Windows' + LineEnding +
-    'echo Theme: %THEME%' + LineEnding +
-    'exit /b' + LineEnding +
-    ':GetRevision' + LineEnding +
-    'set "%~2=git is not installed"' + LineEnding +
-    'where git >nul 2>&1 || exit /b' + LineEnding +
-    'set "%~2=Directory not found: %~1"' + LineEnding +
-    'if not exist "%~1\." exit /b' + LineEnding +
-    'set "%~2=Git commit not found: %~1"' + LineEnding +
-    'for /f "delims=" %%R in (''git -C "%~1" rev-parse --verify HEAD 2^>nul'') do set "%~2=%%R"' + LineEnding +
-    'exit /b';
-end;
 {$ENDIF}
 
 {$IFDEF UNIX}
@@ -224,65 +184,69 @@ begin
 end;
 {$ENDIF}
 
-function LocateInfoScript: string;
+function LocateInfoSource: string;
 var
   exeDir: string;
 begin
   exeDir := IncludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0))));
 
-  Result := exeDir + 'get_linux_info.sh';
+  Result := exeDir + 'get_linux_info.txt';
   if FileExists(Result) then
     Exit;
 
-  Result := ExpandFileName(exeDir + '..' + PathDelim + 'get_linux_info.sh');
+  Result := ExpandFileName(exeDir + '..' + PathDelim + 'get_linux_info.txt');
   if FileExists(Result) then
     Exit;
 
-  Result := ExpandFileName(exeDir + '..' + PathDelim + '..' + PathDelim + 'get_linux_info.sh');
+  Result := ExpandFileName(exeDir + '..' + PathDelim + '..' + PathDelim + 'get_linux_info.txt');
   if FileExists(Result) then
     Exit;
 
-  Result := ExpandFileName(GetCurrentDir + PathDelim + 'get_linux_info.sh');
+  Result := ExpandFileName(GetCurrentDir + PathDelim + 'get_linux_info.txt');
   if not FileExists(Result) then
     Result := '';
 end;
 
-function BuildWindowsInfoScript(const FPCPath, LazarusPath,
-  LazarusWidgetset: string): string;
+function LoadInfoScript(const SourcePath, SectionName: string): UTF8String;
+var
+  SourceLines: TStringList;
+  ScriptLines: TStringList;
+  I: Integer;
+  InSection: Boolean;
+  BeginMarker: string;
+  EndMarker: string;
 begin
-  Result :=
-    '$OutputEncoding = [Console]::OutputEncoding = [System.Text.Encoding]::UTF8' + LineEnding +
-    '$ErrorActionPreference = ''SilentlyContinue''' + LineEnding +
-    'function Get-Revision([string]$Path) {' + LineEnding +
-    '  if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return ''git is not installed'' }' + LineEnding +
-    '  if (-not (Test-Path -LiteralPath $Path -PathType Container)) { return "Directory not found: $Path" }' + LineEnding +
-    '  $Revision = & git -C $Path rev-parse --verify HEAD 2>$null' + LineEnding +
-    '  if ($LASTEXITCODE -eq 0 -and $Revision) { return ($Revision | Select-Object -First 1).Trim() }' + LineEnding +
-    '  return "Git commit not found: $Path"' + LineEnding +
-    '}' + LineEnding +
-    '$FPCPath = ' + QuotedStr(FPCPath) + LineEnding +
-    '$LazarusPath = ' + QuotedStr(LazarusPath) + LineEnding +
-    '$LazarusWidgetset = ' + QuotedStr(LazarusWidgetset) + LineEnding +
-    '$OS = Get-CimInstance -ClassName Win32_OperatingSystem' + LineEnding +
-    '$OSName = if ($OS.Caption) { $OS.Caption } else { [Environment]::OSVersion.VersionString }' + LineEnding +
-    '$OSBits = if ([Environment]::Is64BitOperatingSystem) { ''64-bit'' } else { ''32-bit'' }' + LineEnding +
-    '$Theme = ''could not be determined''' + LineEnding +
-    'try {' + LineEnding +
-    '  $LightTheme = (Get-ItemProperty -LiteralPath ''HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme' + LineEnding +
-    '  if ($LightTheme -eq 0) { $Theme = ''Dark'' } elseif ($LightTheme -eq 1) { $Theme = ''Light'' }' + LineEnding +
-    '} catch {}' + LineEnding +
-    '$Output = @(' + LineEnding +
-    '  (''FPC commit: '' + (Get-Revision $FPCPath))' + LineEnding +
-    '  (''Lazarus commit: '' + (Get-Revision $LazarusPath))' + LineEnding +
-    '  (''Lazarus widgetset: '' + $LazarusWidgetset)' + LineEnding +
-    '  (''OS: '' + $OSName)' + LineEnding +
-    '  (''OS bitness: '' + $OSBits)' + LineEnding +
-    '  ''Graphics session: Desktop''' + LineEnding +
-    '  ''Window manager/compositor: Desktop Window Manager (DWM)''' + LineEnding +
-    '  ''Desktop environment: Windows''' + LineEnding +
-    '  (''Theme: '' + $Theme)' + LineEnding +
-    ')' + LineEnding +
-    '[Console]::WriteLine(($Output -join [Environment]::NewLine))';
+  SourceLines := TStringList.Create;
+  ScriptLines := TStringList.Create;
+  try
+    SourceLines.LoadFromFile(SourcePath);
+    BeginMarker := '#-- BEGIN ' + UpperCase(SectionName) + ' --';
+    EndMarker := '#-- END ' + UpperCase(SectionName) + ' --';
+    InSection := False;
+    for I := 0 to SourceLines.Count - 1 do
+    begin
+      if UTF8Trim(SourceLines[I]) = BeginMarker then
+      begin
+        InSection := True;
+        Continue;
+      end;
+      if UTF8Trim(SourceLines[I]) = EndMarker then
+      begin
+        InSection := False;
+        Break;
+      end;
+      if InSection then
+        ScriptLines.Add(SourceLines[I]);
+    end;
+
+    if ScriptLines.Count = 0 then
+      raise Exception.CreateFmt('Section "%s" not found in %s.',
+        [SectionName, SourcePath]);
+    Result := UTF8String(ScriptLines.Text);
+  finally
+    ScriptLines.Free;
+    SourceLines.Free;
+  end;
 end;
 
 function TForm1.GetDefaultOutputFileName: string;
@@ -492,11 +456,12 @@ var
   ScriptPath: string;
   Parameters: TStringList;
   WindowsExecutable: string;
+  ScriptText: UTF8String;
+  PowerShellCommand: string;
   CmdScriptPath: string;
   TempFilePath: string;
   CmdScriptText: UTF8String;
   CmdScriptStream: TFileStream;
-  RunWindowsFallback: Boolean;
 begin
   mmSysInfo.Clear;
   if not IsFPCSourceDirectory(deFPC.Directory) then
@@ -514,90 +479,84 @@ begin
     Exit;
   end;
 
-  ScriptPath := LocateInfoScript;
+  ScriptPath := LocateInfoSource;
+  CmdScriptPath := '';
   Parameters := TStringList.Create;
   try
     try
       {$IFDEF Windows}
-      RunWindowsFallback := True;
-      if ScriptPath <> '' then
+      if ScriptPath = '' then
       begin
-        Parameters.Add(ScriptPath);
+        mmSysInfo.Lines.Add('Script not found: get_linux_info.txt.');
+        Exit;
+      end;
+      WindowsExecutable := Trim(fneWinExecFile.FileName);
+      if WindowsExecutable = '' then
+        WindowsExecutable := FWinExecutable;
+      if not FileExists(WindowsExecutable) then
+        WindowsExecutable := FindExecutableInPath(WindowsExecutable);
+
+      if WindowsExecutable = '' then
+      begin
+        ShowMessage('Please specify the path to PowerShell or cmd.');
+        fneWinExecFile.SetFocus;
+        Exit;
+      end;
+
+      if IsPowerShellExecutable(WindowsExecutable) then
+      begin
+        ScriptText := LoadInfoScript(ScriptPath, 'POWERSHELL');
+        PowerShellCommand := '& {' + LineEnding + string(ScriptText) + LineEnding +
+          '} ' + QuotedStr(deFPC.Directory) + ' ' +
+          QuotedStr(deLazarus.Directory) + ' ' +
+          QuotedStr(InterfaceBase.GetLCLWidgetTypeName);
+        Parameters.Add('-NoProfile');
+        Parameters.Add('-NonInteractive');
+        Parameters.Add('-Command');
+        Parameters.Add(PowerShellCommand);
+      end
+      else if IsCmdExecutable(WindowsExecutable) then
+      begin
+        ScriptText := LoadInfoScript(ScriptPath, 'CMD');
+        TempFilePath := GetTempFileName(GetTempDir(False), 'gli');
+        CmdScriptPath := ChangeFileExt(TempFilePath, '.cmd');
+        DeleteFile(TempFilePath);
+        CmdScriptText := ScriptText;
+        CmdScriptStream := TFileStream.Create(CmdScriptPath, fmCreate);
+        try
+          if Length(CmdScriptText) > 0 then
+            CmdScriptStream.WriteBuffer(CmdScriptText[1], Length(CmdScriptText));
+        finally
+          CmdScriptStream.Free;
+        end;
+        Parameters.Add(CmdScriptPath);
         Parameters.Add(deFPC.Directory);
         Parameters.Add(deLazarus.Directory);
         Parameters.Add(InterfaceBase.GetLCLWidgetTypeName);
-        try
-          mmSysInfo.Text := RunProcess('bash.exe', Parameters);
-          Parameters.Clear;
-          RunWindowsFallback := False;
-        except
-          Parameters.Clear;
-        end;
+      end
+      else
+      begin
+        ShowMessage('The selected executable must be PowerShell or cmd.');
+        fneWinExecFile.SetFocus;
+        Exit;
       end;
 
-      if RunWindowsFallback then
-      begin
-        CmdScriptPath := '';
-        WindowsExecutable := Trim(fneWinExecFile.FileName);
-        if WindowsExecutable = '' then
-          WindowsExecutable := FWinExecutable;
-        if not FileExists(WindowsExecutable) then
-          WindowsExecutable := FindExecutableInPath(WindowsExecutable);
-
-        if WindowsExecutable = '' then
-        begin
-          ShowMessage('Please specify the path to PowerShell or cmd.');
-          fneWinExecFile.SetFocus;
-          Exit;
-        end;
-
-        if IsPowerShellExecutable(WindowsExecutable) then
-        begin
-          Parameters.Add('-NoProfile');
-          Parameters.Add('-NonInteractive');
-          Parameters.Add('-Command');
-          Parameters.Add(BuildWindowsInfoScript(deFPC.Directory, deLazarus.Directory,
-            InterfaceBase.GetLCLWidgetTypeName));
-        end
-        else if IsCmdExecutable(WindowsExecutable) then
-        begin
-          TempFilePath := GetTempFileName(GetTempDir(False), 'gli');
-          CmdScriptPath := ChangeFileExt(TempFilePath, '.cmd');
-          DeleteFile(TempFilePath);
-          CmdScriptText := UTF8Encode(BuildWindowsCmdScript);
-          CmdScriptStream := TFileStream.Create(CmdScriptPath, fmCreate);
-          try
-            if Length(CmdScriptText) > 0 then
-              CmdScriptStream.WriteBuffer(CmdScriptText[1], Length(CmdScriptText));
-          finally
-            CmdScriptStream.Free;
-          end;
-          Parameters.Add(CmdScriptPath);
-          Parameters.Add(deFPC.Directory);
-          Parameters.Add(deLazarus.Directory);
-          Parameters.Add(InterfaceBase.GetLCLWidgetTypeName);
-        end
-        else
-        begin
-          ShowMessage('The selected executable must be PowerShell or cmd.');
-          fneWinExecFile.SetFocus;
-          Exit;
-        end;
-
-        try
-          mmSysInfo.Text := RunProcess(WindowsExecutable, Parameters);
-        finally
-          if CmdScriptPath <> '' then
-            DeleteFile(CmdScriptPath);
-        end;
+      try
+        mmSysInfo.Text := RunProcess(WindowsExecutable, Parameters);
+      finally
+        if IsCmdExecutable(WindowsExecutable) and (CmdScriptPath <> '') then
+          DeleteFile(CmdScriptPath);
       end;
       {$ELSE}
       if ScriptPath = '' then
       begin
-        mmSysInfo.Lines.Add('Script not found: get_linux_info.sh.');
+        mmSysInfo.Lines.Add('Script not found: get_linux_info.txt.');
         Exit;
       end;
-      Parameters.Add(ScriptPath);
+      ScriptText := LoadInfoScript(ScriptPath, 'BASH');
+      Parameters.Add('-c');
+      Parameters.Add(string(ScriptText));
+      Parameters.Add('get_linux_info');
       Parameters.Add(deFPC.Directory);
       Parameters.Add(deLazarus.Directory);
       Parameters.Add(InterfaceBase.GetLCLWidgetTypeName);
