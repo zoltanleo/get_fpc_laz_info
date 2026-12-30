@@ -7,7 +7,7 @@
     <Units>
       <Unit>
         <Filename Value="linux_info.lpr"/>
-        <UsageCount Value="21"/>
+        <UsageCount Value="24"/>
         <EditorIndex Value="-1"/>
         <WindowIndex Value="-1"/>
         <TopLine Value="-1"/>
@@ -17,47 +17,132 @@
         <Filename Value="u_linux_info.pas"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
-        <UsageCount Value="21"/>
+        <UsageCount Value="24"/>
         <IsVisibleTab Value="True"/>
-        <TopLine Value="154"/>
-        <CursorPos X="58" Y="154"/>
+        <TopLine Value="230"/>
+        <CursorPos X="34" Y="249"/>
       </Unit>
     </Units>
-    <JumpHistory HistoryIndex="8">
+    <JumpHistory HistoryIndex="29">
       <Position>
         <Filename Value="u_linux_info.pas"/>
+        <Caret Line="155" Column="58" TopLine="155"/>
       </Position>
       <Position>
         <Filename Value="u_linux_info.pas"/>
-        <Caret Line="43" Column="11" TopLine="9"/>
+        <Caret Line="156" Column="58" TopLine="156"/>
       </Position>
       <Position>
         <Filename Value="u_linux_info.pas"/>
-        <Caret Line="44" Column="11" TopLine="9"/>
+        <Caret Line="157" Column="58" TopLine="142"/>
       </Position>
       <Position>
         <Filename Value="u_linux_info.pas"/>
-        <Caret Line="43" Column="11" TopLine="9"/>
+        <Caret Line="38" Column="60" TopLine="11"/>
       </Position>
       <Position>
         <Filename Value="u_linux_info.pas"/>
-        <Caret Line="16" Column="12" TopLine="14"/>
+        <Caret Line="143" Column="14" TopLine="128"/>
       </Position>
       <Position>
         <Filename Value="u_linux_info.pas"/>
-        <Caret Line="17" Column="12" TopLine="14"/>
+        <Caret Line="158" Column="49" TopLine="128"/>
       </Position>
       <Position>
         <Filename Value="u_linux_info.pas"/>
-        <Caret Line="18" Column="12" TopLine="14"/>
+        <Caret Line="163" Column="5" TopLine="161"/>
       </Position>
       <Position>
         <Filename Value="u_linux_info.pas"/>
-        <Caret Line="19" Column="12" TopLine="23"/>
+        <Caret Line="154" TopLine="154"/>
       </Position>
       <Position>
         <Filename Value="u_linux_info.pas"/>
-        <Caret Line="54" Column="3" TopLine="123"/>
+        <Caret Line="157" Column="50" TopLine="154"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="154" Column="49" TopLine="125"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="258" Column="29" TopLine="229"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="160" Column="49" TopLine="152"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="14" Column="43"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="168" Column="12" TopLine="140"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="184" Column="30" TopLine="156"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="185" Column="38" TopLine="158"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="186" Column="43" TopLine="158"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="168" Column="12" TopLine="158"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="141" Column="19" TopLine="105"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="16" Column="16"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="149" Column="14" TopLine="121"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="150" Column="53" TopLine="122"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="205" Column="12" TopLine="177"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="221" Column="26" TopLine="193"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="222" Column="38" TopLine="194"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="223" Column="43" TopLine="195"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="150" Column="22" TopLine="132"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="196" Column="32" TopLine="177"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="315" Column="3" TopLine="286"/>
+      </Position>
+      <Position>
+        <Filename Value="u_linux_info.pas"/>
+        <Caret Line="197" Column="3" TopLine="222"/>
       </Position>
     </JumpHistory>
     <RunParams>

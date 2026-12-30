@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Process, Forms, Controls, Graphics, Dialogs, EditBtn,
-  StdCtrls, ActnList, Clipbrd, UTF8Process;
+  StdCtrls, ActnList, Clipbrd, UTF8Process, LazUTF8;
 
 type
 
@@ -15,23 +15,33 @@ type
   TForm1 = class(TForm)
     actGetInfo: TAction;
     actCopyToClipboard: TAction;
+    actUIRefresh: TAction;
     actList: TActionList;
     Button1: TButton;
     Button2: TButton;
+    chbSaveToFile: TCheckBox;
     deFPC: TDirectoryEdit;
     deLazarus: TDirectoryEdit;
+    fneOutputFile: TFileNameEdit;
     Label1: TLabel;
     Label2: TLabel;
     Label3: TLabel;
     mmSysInfo: TMemo;
     ProcUTF8: TProcessUTF8;
+    procedure actUIRefreshExecute(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure actGetInfoExecute(Sender: TObject);
     procedure actCopyToClipboardExecute(Sender: TObject);
+    procedure FormShow(Sender: TObject);
   private
+    FDefaultOutputFN: String;
+    FGeneratedOutputFileName: String;
     function RunProcess(const Executable: string; Parameters: TStrings): string;
+    function GetDefaultOutputFileName: string;
+    function GetOutputFileName: string;
+    procedure SaveMemoToFile;
   public
-
+    property DefaultOutputFN: String read FDefaultOutputFN;
   end;
 
 var
@@ -42,6 +52,9 @@ implementation
 {$R *.lfm}
 
 { TForm1 }
+
+const
+  DefaultOutputFileName = 'FPC_LAZ_SysInfo.txt';
 
 function LocateInfoScript: string;
 var
@@ -108,8 +121,48 @@ begin
   end;
 end;
 
+function TForm1.GetDefaultOutputFileName: string;
+begin
+  Result := Format('%s%s_%s', [DefaultOutputFN,
+    FormatDateTime('yyyy-mm-dd_hh-nn-ss', Now), DefaultOutputFileName]);
+end;
+
+function TForm1.GetOutputFileName: string;
+begin
+  Result := Trim(fneOutputFile.FileName);
+  if Result = '' then
+  begin
+    Result := GetDefaultOutputFileName;
+    FGeneratedOutputFileName := Result;
+    fneOutputFile.FileName := Result;
+  end;
+end;
+
+procedure TForm1.SaveMemoToFile;
+var
+  OutputFileName: string;
+  OutputText: UTF8String;
+  OutputStream: TFileStream;
+begin
+  OutputFileName := GetOutputFileName;
+  OutputText := UTF8Encode(mmSysInfo.Text);
+  OutputStream := TFileStream.Create(OutputFileName, fmCreate);
+  try
+    if Length(OutputText) > 0 then
+      OutputStream.WriteBuffer(OutputText[1], Length(OutputText));
+  finally
+    OutputStream.Free;
+  end;
+end;
+
 procedure TForm1.FormCreate(Sender: TObject);
 begin
+  {$IFDEF MSWINDOWS}
+  FDefaultOutputFN := ExtractFilePath(Application.ExeName);
+  {$ELSE}
+  FDefaultOutputFN := GetUserDir;
+  {$ENDIF}
+
   with mmSysInfo do
   begin
     Clear;
@@ -117,6 +170,44 @@ begin
     ScrollBars := ssAutoVertical;
     WantTabs := True;
   end;
+
+  with deFPC do
+  begin
+    DialogOptions := DialogOptions + [ofPathMustExist];
+    Directory := '';
+  end;
+
+  with deLazarus do
+  begin
+    DialogOptions := DialogOptions + [ofPathMustExist];
+    Directory := '';
+  end;
+
+  with fneOutputFile do
+  begin
+    DialogOptions := DialogOptions + [ofPathMustExist];
+    DialogOptionsEx := DialogOptionsEx - [ofPickFolders];
+    FGeneratedOutputFileName := GetDefaultOutputFileName;
+    FileName := FGeneratedOutputFileName;
+  end;
+
+  chbSaveToFile.OnChange := @actUIRefreshExecute;
+
+end;
+
+procedure TForm1.actUIRefreshExecute(Sender: TObject);
+begin
+  if chbSaveToFile.Checked and
+     ((Trim(fneOutputFile.FileName) = '') or
+      (fneOutputFile.FileName = FGeneratedOutputFileName)) then
+  begin
+    FGeneratedOutputFileName := GetDefaultOutputFileName;
+    fneOutputFile.FileName := FGeneratedOutputFileName;
+  end;
+
+  fneOutputFile.Enabled := chbSaveToFile.Checked;
+  actGetInfo.Enabled := True;
+  actCopyToClipboard.Enabled := True;
 end;
 
 function TForm1.RunProcess(const Executable: string; Parameters: TStrings): string;
@@ -161,6 +252,19 @@ var
   Parameters: TStringList;
 begin
   mmSysInfo.Clear;
+  if not DirectoryExists(UTF8Trim(deFPC.Directory)) then
+  begin
+    ShowMessage('Select an existing FPC source directory: ' + deFPC.Directory);
+    deFPC.SetFocus;
+    Exit;
+  end;
+  if not DirectoryExists(UTF8Trim(deLazarus.Directory)) then
+  begin
+    ShowMessage('Select an existing Lazarus source directory: ' + deLazarus.Directory);
+    deLazarus.SetFocus;
+    Exit;
+  end;
+
   ScriptPath := LocateInfoScript;
   Parameters := TStringList.Create;
   try
@@ -200,16 +304,30 @@ begin
       begin
         mmSysInfo.Clear;
         mmSysInfo.Lines.Add('Failed to get system information: ' + E.Message);
+        Exit;
       end;
     end;
   finally
     Parameters.Free;
   end;
+
+  if chbSaveToFile.Checked then
+    try
+      SaveMemoToFile;
+    except
+      on E: Exception do
+        ShowMessage('Failed to save output file: ' + E.Message);
+    end;
 end;
 
 procedure TForm1.actCopyToClipboardExecute(Sender: TObject);
 begin
   Clipboard.AsText := mmSysInfo.Text;
+end;
+
+procedure TForm1.FormShow(Sender: TObject);
+begin
+  actUIRefreshExecute(Sender);
 end;
 
 end.
