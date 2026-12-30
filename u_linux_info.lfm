@@ -163,28 +163,6 @@ object Form1: TForm1
     TabOrder = 6
     Text = 'fneOutputFile'
   end
-  object ProcUTF8: TProcessUTF8
-    Active = False
-    Options = []
-    Priority = ppNormal
-    StartupOptions = []
-    ShowWindow = swoNone
-    WindowColumns = 0
-    WindowHeight = 0
-    WindowLeft = 0
-    WindowRows = 0
-    WindowTop = 0
-    WindowWidth = 0
-    FillAttribute = 0
-    InputDescriptor.IOType = iotDefault
-    InputDescriptor.FileWriteMode = fwmTruncate
-    OutputDescriptor.IOType = iotDefault
-    OutputDescriptor.FileWriteMode = fwmTruncate
-    ErrorDescriptor.IOType = iotDefault
-    ErrorDescriptor.FileWriteMode = fwmTruncate
-    Left = 91
-    Top = 203
-  end
   object actList: TActionList
     Left = 168
     Top = 203

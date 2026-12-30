@@ -28,13 +28,13 @@ type
     Label2: TLabel;
     Label3: TLabel;
     mmSysInfo: TMemo;
-    ProcUTF8: TProcessUTF8;
     procedure actUIRefreshExecute(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure actGetInfoExecute(Sender: TObject);
     procedure actCopyToClipboardExecute(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
+    FProcUTF8: TProcessUTF8;
     FDefaultOutputFN: String;
     FGeneratedOutputFileName: String;
     FInitialPathsHandled: Boolean;
@@ -234,6 +234,10 @@ end;
 
 procedure TForm1.FormCreate(Sender: TObject);
 begin
+  { TProcess published properties vary between FPC versions. Create it at
+    runtime so the form resource does not depend on a particular FPC version. }
+  FProcUTF8 := TProcessUTF8.Create(Self);
+
   FInitialPathsHandled := False;
   {$IFDEF MSWINDOWS}
   FDefaultOutputFN := ExtractFilePath(Application.ExeName);
@@ -340,17 +344,17 @@ var
   OldLength: LongInt;
   I: Integer;
 begin
-  ProcUTF8.Active := False;
-  ProcUTF8.Executable := Executable;
-  ProcUTF8.Parameters.Clear;
+  FProcUTF8.Active := False;
+  FProcUTF8.Executable := Executable;
+  FProcUTF8.Parameters.Clear;
   for I := 0 to Parameters.Count - 1 do
-    ProcUTF8.Parameters.Add(Parameters[I]);
-  ProcUTF8.Options := [poUsePipes, poWaitOnExit, poStderrToOutPut];
-  ProcUTF8.Execute;
+    FProcUTF8.Parameters.Add(Parameters[I]);
+  FProcUTF8.Options := [poUsePipes, poWaitOnExit, poStderrToOutPut];
+  FProcUTF8.Execute;
 
   BufferText := '';
   repeat
-    BytesRead := ProcUTF8.Output.Read(Buffer, SizeOf(Buffer));
+    BytesRead := FProcUTF8.Output.Read(Buffer, SizeOf(Buffer));
     if BytesRead > 0 then
     begin
       OldLength := Length(BufferText);
@@ -360,11 +364,11 @@ begin
   until BytesRead <= 0;
 
   Result := BufferText;
-  if ProcUTF8.ExitStatus <> 0 then
+  if FProcUTF8.ExitStatus <> 0 then
   begin
     if Result <> '' then
       Result := Result + LineEnding;
-    Result := Result + Format('Process exited with code %d.', [ProcUTF8.ExitStatus]);
+    Result := Result + Format('Process exited with code %d.', [FProcUTF8.ExitStatus]);
   end;
 end;
 
