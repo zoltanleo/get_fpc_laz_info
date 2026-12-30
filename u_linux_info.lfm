@@ -1,0 +1,130 @@
+object Form1: TForm1
+  Left = 573
+  Height = 354
+  Top = 250
+  Width = 579
+  Caption = 'Form1'
+  ClientHeight = 354
+  ClientWidth = 579
+  DesignTimePPI = 120
+  LCLVersion = '5.99.0.0'
+  object deFPC: TDirectoryEdit
+    AnchorSideLeft.Control = Label1
+    AnchorSideTop.Control = Label1
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 10
+    Height = 28
+    Top = 35
+    Width = 559
+    Directory = 'deFPC'
+    ShowHidden = False
+    ButtonWidth = 29
+    NumGlyphs = 1
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Right = 10
+    MaxLength = 0
+    TabOrder = 0
+    Text = 'deFPC'
+  end
+  object deLazarus: TDirectoryEdit
+    AnchorSideLeft.Control = Label2
+    AnchorSideTop.Control = Label2
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = deFPC
+    AnchorSideRight.Side = asrBottom
+    Left = 10
+    Height = 28
+    Top = 98
+    Width = 559
+    Directory = 'deLazarus'
+    ShowHidden = False
+    ButtonWidth = 29
+    NumGlyphs = 1
+    Anchors = [akTop, akLeft, akRight]
+    MaxLength = 0
+    TabOrder = 1
+    Text = 'deLazarus'
+  end
+  object Memo1: TMemo
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = Label3
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    AnchorSideBottom.Control = Owner
+    AnchorSideBottom.Side = asrBottom
+    Left = 10
+    Height = 173
+    Top = 171
+    Width = 559
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    BorderSpacing.Left = 10
+    BorderSpacing.Top = 5
+    BorderSpacing.Right = 10
+    BorderSpacing.Bottom = 10
+    Lines.Strings = (
+      'Memo1'
+    )
+    TabOrder = 2
+  end
+  object Label1: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = Owner
+    Left = 10
+    Height = 20
+    Top = 10
+    Width = 105
+    BorderSpacing.Left = 10
+    BorderSpacing.Top = 10
+    BorderSpacing.Bottom = 5
+    Caption = 'FPC source path'
+  end
+  object Label2: TLabel
+    AnchorSideLeft.Control = Label1
+    AnchorSideTop.Control = deFPC
+    AnchorSideTop.Side = asrBottom
+    Left = 10
+    Height = 20
+    Top = 73
+    Width = 130
+    BorderSpacing.Top = 10
+    BorderSpacing.Bottom = 5
+    Caption = 'Lazarus source path'
+  end
+  object Label3: TLabel
+    AnchorSideLeft.Control = Label1
+    AnchorSideTop.Control = deLazarus
+    AnchorSideTop.Side = asrBottom
+    Left = 10
+    Height = 20
+    Top = 146
+    Width = 77
+    BorderSpacing.Top = 20
+    Caption = 'System info'
+  end
+  object ProcessUTF8_1: TProcessUTF8
+    Active = False
+    Options = []
+    Priority = ppNormal
+    StartupOptions = []
+    ShowWindow = swoNone
+    SkipCommandLineQuotes = False
+    WindowColumns = 0
+    WindowHeight = 0
+    WindowLeft = 0
+    WindowRows = 0
+    WindowTop = 0
+    WindowWidth = 0
+    FillAttribute = 0
+    InputDescriptor.IOType = iotDefault
+    InputDescriptor.FileWriteMode = fwmTruncate
+    OutputDescriptor.IOType = iotDefault
+    OutputDescriptor.FileWriteMode = fwmTruncate
+    ErrorDescriptor.IOType = iotDefault
+    ErrorDescriptor.FileWriteMode = fwmTruncate
+    Left = 91
+    Top = 203
+  end
+end

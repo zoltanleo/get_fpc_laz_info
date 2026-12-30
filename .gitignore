@@ -1,0 +1,10 @@
+*.exe
+*.*_
+/release
+/lib
+/debug
+/backup_db
+*.app/
+/.fastembed_cache
+/.cache
+/logs
