@@ -19,6 +19,8 @@
         <LoadedDesigner Value="True"/>
         <UsageCount Value="29"/>
         <IsVisibleTab Value="True"/>
+        <TopLine Value="285"/>
+        <CursorPos X="3" Y="291"/>
       </Unit>
     </Units>
     <JumpHistory HistoryIndex="29">
@@ -108,10 +110,6 @@
       </Position>
       <Position>
         <Filename Value="u_fpclaz_info.pas"/>
-        <Caret Line="197" Column="3" TopLine="222"/>
-      </Position>
-      <Position>
-        <Filename Value="u_fpclaz_info.pas"/>
         <Caret Line="249" Column="34" TopLine="230"/>
       </Position>
       <Position>
@@ -136,11 +134,15 @@
       </Position>
       <Position>
         <Filename Value="u_fpclaz_info.pas"/>
-        <Caret Line="250" Column="19" TopLine="611"/>
+        <Caret Line="330" Column="9" TopLine="321"/>
       </Position>
       <Position>
         <Filename Value="u_fpclaz_info.pas"/>
-        <Caret Line="330" Column="9" TopLine="321"/>
+        <Caret Line="34" Column="28" TopLine="211"/>
+      </Position>
+      <Position>
+        <Filename Value="u_fpclaz_info.pas"/>
+        <Caret Line="693" Column="9" TopLine="669"/>
       </Position>
     </JumpHistory>
     <RunParams>

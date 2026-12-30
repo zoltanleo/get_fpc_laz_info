@@ -1,0 +1,9 @@
+FPC commit: f5c25f3067b8567b8c5afa27b9ebcb4c10bdebd9
+Lazarus commit: c9eee910aae2142ea3709a416e5f8f0d6df1c13d
+Lazarus widgetset: win32
+OS: Майкрософт Windows 10 Pro
+OS bitness: 64-bit
+Graphics session: Desktop
+Window manager/compositor: Desktop Window Manager (DWM)
+Desktop environment: Windows
+Theme: Dark

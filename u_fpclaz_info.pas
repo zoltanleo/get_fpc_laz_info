@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, Process, Forms, Controls, Graphics, Dialogs, EditBtn,
   InterfaceBase,
-  StdCtrls, ActnList, Clipbrd, ExtCtrls, UTF8Process, LazUTF8;
+  StdCtrls, ActnList, Clipbrd, ExtCtrls, UTF8Process, LazUTF8, JsonTools;
 
 type
 
@@ -36,6 +36,7 @@ type
     procedure actGetInfoExecute(Sender: TObject);
     procedure actCopyToClipboardExecute(Sender: TObject);
     procedure FormShow(Sender: TObject);
+    procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
   private
     FProcUTF8: TProcessUTF8;
     FDefaultOutputFN: String;
@@ -47,6 +48,9 @@ type
     function GetOutputFileName: string;
     procedure SaveMemoToFile;
     procedure InitializeSourcePaths;
+    function GetSettingsFileName: string;
+    procedure LoadSettings;
+    procedure SaveSettings;
   public
     property DefaultOutputFN: String read FDefaultOutputFN;
   end;
@@ -62,6 +66,8 @@ implementation
 
 const
   DefaultOutputFileName = 'FPC_LAZ_SysInfo.txt';
+  SettingsFileName = 'fpclaz_info_settings.json';
+  WinExecutableHint = 'Specify the path to PowerShell or cmd';
 
 function HasSourceMarkers(const APath, Marker1, Marker2: string): Boolean;
 var
@@ -266,6 +272,97 @@ begin
   end;
 end;
 
+function TForm1.GetSettingsFileName: string;
+begin
+  {$IFDEF UNIX}
+  Result := IncludeTrailingPathDelimiter(GetUserDir) + SettingsFileName;
+  {$ELSE}
+  Result := IncludeTrailingPathDelimiter(
+    ExtractFilePath(ExpandFileName(ParamStr(0)))) + SettingsFileName;
+  {$ENDIF}
+end;
+
+procedure TForm1.LoadSettings;
+var
+  Settings: TJsonNode;
+  Node: TJsonNode;
+  FileName: string;
+begin
+  FileName := GetSettingsFileName;
+  if not FileExists(FileName) then
+    Exit;
+
+  Settings := TJsonNode.Create;
+  try
+    try
+      Settings.LoadFromFile(FileName);
+      if Settings.Kind <> nkObject then
+        Exit;
+
+      Node := Settings.Child('fpcSourcePath');
+      if (Node <> nil) and (Node.Kind = nkString) then
+        deFPC.Directory := Node.AsString;
+
+      Node := Settings.Child('lazarusSourcePath');
+      if (Node <> nil) and (Node.Kind = nkString) then
+        deLazarus.Directory := Node.AsString;
+
+      {$IFDEF MSWINDOWS}
+      if pnlWin.Visible then
+      begin
+        Node := Settings.Child('winExecFile');
+        if (Node <> nil) and (Node.Kind = nkString) then
+          fneWinExecFile.FileName := Node.AsString;
+      end;
+      {$ENDIF}
+
+      Node := Settings.Child('saveToFile');
+      if (Node <> nil) and (Node.Kind = nkBool) then
+        chbSaveToFile.Checked := Node.AsBoolean;
+
+      if not chbSaveToFile.Checked then
+      begin
+        Node := Settings.Child('outputFile');
+        if (Node <> nil) and (Node.Kind = nkString) then
+          fneOutputFile.FileName := Node.AsString;
+      end;
+    except
+      on E: Exception do
+      begin
+        { Ignore missing or malformed settings and keep the form defaults. }
+      end;
+    end;
+  finally
+    Settings.Free;
+  end;
+end;
+
+procedure TForm1.SaveSettings;
+var
+  Settings: TJsonNode;
+  FileName: string;
+begin
+  Settings := TJsonNode.Create;
+  try
+    Settings.Add('fpcSourcePath', deFPC.Directory);
+    Settings.Add('lazarusSourcePath', deLazarus.Directory);
+    {$IFDEF MSWINDOWS}
+    if pnlWin.Visible and
+       (Trim(fneWinExecFile.FileName) <> '') and
+       (Trim(fneWinExecFile.FileName) <> WinExecutableHint) then
+      Settings.Add('winExecFile', Trim(fneWinExecFile.FileName));
+    {$ENDIF}
+    Settings.Add('saveToFile', chbSaveToFile.Checked);
+    if not chbSaveToFile.Checked then
+      Settings.Add('outputFile', fneOutputFile.FileName);
+
+    FileName := GetSettingsFileName;
+    Settings.SaveToFile(FileName);
+  finally
+    Settings.Free;
+  end;
+end;
+
 procedure TForm1.SaveMemoToFile;
 var
   OutputFileName: string;
@@ -299,7 +396,7 @@ begin
   if (FWinExecutable = '') then FWinExecutable := FindExecutableInPath('pwsh.exe');
   pnlWin.Visible := FWinExecutable = '';
   fneWinExecFile.FileName := FWinExecutable;
-  if pnlWin.Visible then fneWinExecFile.FileName := 'Specify the path to PowerShell or cmd';
+  if pnlWin.Visible then fneWinExecFile.FileName := WinExecutableHint;
   {$ELSE}
   FDefaultOutputFN := GetUserDir;
   FWinExecutable := '';
@@ -382,9 +479,6 @@ begin
     deLazarus.Directory := FindSourceDirectory(LazarusRoots,
       'ide' + PathDelim + 'lazarus.pp',
       'ide' + PathDelim + 'lazarus.lpi', '');
-  {$ELSE}
-  deFPC.Directory := '';
-  deLazarus.Directory := '';
   {$ENDIF}
 end;
 
@@ -593,9 +687,20 @@ begin
   if not FInitialPathsHandled then
   begin
     FInitialPathsHandled := True;
+    LoadSettings;
     InitializeSourcePaths;
   end;
   actUIRefreshExecute(Sender);
+end;
+
+procedure TForm1.FormClose(Sender: TObject; var CloseAction: TCloseAction);
+begin
+  try
+    SaveSettings;
+  except
+    on E: Exception do
+      ShowMessage('Failed to save settings: ' + E.Message);
+  end;
 end;
 
 end.
